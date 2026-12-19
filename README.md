@@ -1,94 +1,53 @@
-# Firecrawl Python SDK has moved to [main repo](https://github.com/mendableai/firecrawl)
+# firecrawl-py (deprecated)
 
+This repository is archived and no longer maintained. Do not use the code or examples here.
 
-## [OLD] Firecrawl Python SDK
+The Firecrawl Python SDK now lives in the main Firecrawl repo and is published on PyPI as `firecrawl`.
 
-The Firecrawl Python SDK is a library that allows you to easily scrape and crawl websites, and output the data in a format ready for use with language models (LLMs). It provides a simple and intuitive interface for interacting with the Firecrawl API.
+- Python quickstart: https://docs.firecrawl.dev/quickstarts/python
+- SDK source: https://github.com/firecrawl/firecrawl/tree/main/apps/python-sdk
 
-## Installation
-
-To install the Firecrawl Python SDK, you can use pip:
+## Install
 
 ```bash
-pip install firecrawl-py
+pip install firecrawl
 ```
 
-## Usage
+Requires Python 3.8+ and a Firecrawl API key from https://www.firecrawl.dev/app/api-keys
 
-1. Get an API key from [firecrawl.dev](https://firecrawl.dev)
-2. Set the API key as an environment variable named `FIRECRAWL_API_KEY` or pass it as a parameter to the `FirecrawlApp` class.
-
-
-Here's an example of how to use the SDK:
+## Quickstart
 
 ```python
-from firecrawl import FirecrawlApp
+from firecrawl import Firecrawl
 
-# Initialize the FirecrawlApp with your API key
-app = FirecrawlApp(api_key='your_api_key')
+app = Firecrawl(api_key="fc-YOUR-API-KEY")
 
-# Scrape a single URL
-url = 'https://mendable.ai'
-scraped_data = app.scrape_url(url)
+# Search the web
+results = app.search("firecrawl web scraping", limit=5)
+for result in results.web:
+    print(result.title, result.url)
 
-# Crawl a website
-crawl_url = 'https://mendable.ai'
-crawl_params = {
-    'crawlerOptions': {
-        'excludes': ['blog/*'],
-        'includes': [], # leave empty for all pages
-        'limit': 1000,
-    }
-}
-crawl_result = app.crawl_url(crawl_url, params=crawl_params)
+# Scrape a page
+result = app.scrape("https://example.com")
+print(result.markdown)
 ```
 
-### Scraping a URL
+You can also set the key as an environment variable instead of passing it in:
 
-To scrape a single URL, use the `scrape_url` method. It takes the URL as a parameter and returns the scraped data as a dictionary.
+```bash
+export FIRECRAWL_API_KEY=fc-YOUR-API-KEY
+```
 
 ```python
-url = 'https://example.com'
-scraped_data = app.scrape_url(url)
+app = Firecrawl()
 ```
 
-### Crawling a Website
+## Coming from this repo?
 
-To crawl a website, use the `crawl_url` method. It takes the starting URL and optional parameters as arguments. The `params` argument allows you to specify additional options for the crawl job, such as the maximum number of pages to crawl, allowed domains, and the output format.
+| Old (this repo) | Current |
+| --- | --- |
+| `pip install firecrawl-py` | `pip install firecrawl` |
+| `FirecrawlApp(api_key=...)` | `Firecrawl(api_key=...)` |
+| `app.scrape_url(url)` | `app.scrape(url)` |
 
-The `wait_until_done` parameter determines whether the method should wait for the crawl job to complete before returning the result. If set to `True`, the method will periodically check the status of the crawl job until it is completed or the specified `timeout` (in seconds) is reached. If set to `False`, the method will return immediately with the job ID, and you can manually check the status of the crawl job using the `check_crawl_status` method.
-
-```python
-crawl_url = 'https://example.com'
-crawl_params = {
-    'crawlerOptions': {
-        'excludes': ['blog/*'],
-        'includes': [], # leave empty for all pages
-        'limit': 1000,
-    }
-}
-crawl_result = app.crawl_url(crawl_url, params=crawl_params, wait_until_done=True, timeout=5)
-```
-
-If `wait_until_done` is set to `True`, the `crawl_url` method will return the crawl result once the job is completed. If the job fails or is stopped, an exception will be raised.
-
-### Checking Crawl Status
-
-To check the status of a crawl job, use the `check_crawl_status` method. It takes the job ID as a parameter and returns the current status of the crawl job.
-
-```python
-job_id = crawl_result['jobId']
-status = app.check_crawl_status(job_id)
-```
-
-## Error Handling
-
-The SDK handles errors returned by the Firecrawl API and raises appropriate exceptions. If an error occurs during a request, an exception will be raised with a descriptive error message.
-
-## Contributing
-
-Contributions to the Firecrawl Python SDK are welcome! If you find any issues or have suggestions for improvements, please open an issue or submit a pull request on the GitHub repository.
-
-## License
-
-The Firecrawl Python SDK is open-source and released under the [MIT License](https://opensource.org/licenses/MIT).
+For crawl, map, interact and everything else, see https://docs.firecrawl.dev/quickstarts/python
